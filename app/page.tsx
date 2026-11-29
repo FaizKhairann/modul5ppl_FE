@@ -1,5 +1,7 @@
 import EmptyState from "@/components/catalog/EmptyState";
 import CategoryFilter from "@/components/catalog/CategoryFilter";
+import CartDrawer from "@/components/cart/CartDrawer";
+import { CartProvider } from "@/components/cart/CartProvider";
 import PartnerFilter from "@/components/catalog/PartnerFilter";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import Pagination from "@/components/catalog/Pagination";
@@ -94,7 +96,7 @@ export default async function Home({ searchParams }: Props) {
       : undefined;
 
   return (
-    <>
+    <CartProvider>
       <Navbar initialQuery={query} />
 
       <main className="mx-auto w-full max-w-[1440px] px-4 pt-[80px] pb-12 sm:px-6 xl:px-8">
@@ -186,6 +188,8 @@ export default async function Home({ searchParams }: Props) {
           <ServiceRequestLauncher businessUnits={businessUnits} />
         </ServiceRequestProvider>
       </main>
-    </>
+
+      <CartDrawer />
+    </CartProvider>
   );
 }
