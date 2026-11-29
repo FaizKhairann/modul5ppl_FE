@@ -1,14 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
 import { useServiceRequest } from "@/components/catalog/ServiceRequestProvider";
+import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/types/api";
-
-const rupiahFormatter = new Intl.NumberFormat("id-ID");
-
-function formatPrice(price: Product["price"]) {
-  return `Rp ${rupiahFormatter.format(Number(price))}`;
-}
 
 function getTypeLabel(type: Product["type"]) {
   return type === "SERVICE" ? "Jasa" : "Produk";
@@ -19,15 +15,21 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { addItem, isProductPending } = useCart();
   const { openRequest } = useServiceRequest();
   const [detailOpen, setDetailOpen] = useState(false);
   const [qty, setQty] = useState(1);
   const typeLabel = getTypeLabel(product.type);
   const isService = product.type === "SERVICE";
+  const isAdding = isProductPending(product.id);
 
   function openServiceForm() {
     setDetailOpen(false);
     openRequest({ serviceId: product.id, title: product.name });
+  }
+
+  async function addCurrentProduct(nextQty: number) {
+    await addItem(product.id, nextQty, product.name, product.price);
   }
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </h2>
 
           <div className="font-body text-[14px] font-bold text-primary">
-            {formatPrice(product.price)}
+            {formatRupiah(product.price)}
           </div>
 
           <p className="mt-1 text-[11px] text-textmuted">
@@ -89,8 +91,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-2 flex items-center gap-1.5 border-t border-borderline/40 pt-1.5">
           <button
             type="button"
-            onClick={isService ? openServiceForm : undefined}
-            className="interactive press flex h-[30px] flex-1 items-center justify-center gap-1 rounded-[6px] bg-primary font-body text-[11px] font-bold whitespace-nowrap text-white hover:bg-primary-hover"
+            disabled={isAdding}
+            onClick={
+              isService ? openServiceForm : () => void addCurrentProduct(1)
+            }
+            className="interactive press flex h-[30px] flex-1 items-center justify-center gap-1 rounded-[6px] bg-primary font-body text-[11px] font-bold whitespace-nowrap text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
           >
             <span className="material-symbols-outlined text-[13px]">
               {isService ? "forum" : "add_shopping_cart"}
@@ -150,7 +155,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
                 <div className="flex items-center gap-2">
                   <div className="font-body text-[15px] font-bold text-primary">
-                    {formatPrice(product.price)}
+                    {formatRupiah(product.price)}
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -236,7 +241,9 @@ export function ProductCard({ product }: ProductCardProps) {
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      className="interactive press flex h-8 items-center gap-1.5 rounded-[6px] bg-primary px-4 text-[12px] font-bold text-white shadow-sm hover:bg-primary-hover"
+                      disabled={isAdding}
+                      onClick={() => void addCurrentProduct(qty)}
+                      className="interactive press flex h-8 items-center gap-1.5 rounded-[6px] bg-primary px-4 text-[12px] font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       <span className="material-symbols-outlined text-[15px]">
                         add_shopping_cart
