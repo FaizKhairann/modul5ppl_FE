@@ -1,4 +1,5 @@
 import CatalogSearch from "@/components/catalog/CatalogSearch";
+import CartButton from "@/components/cart/CartButton";
 import RegisterButton from "@/components/layout/RegisterButton";
 
 interface NavbarProps {
@@ -32,20 +33,12 @@ export function Navbar({ initialQuery }: NavbarProps) {
 
         {/* Keranjang + guest */}
         <div className="flex shrink-0 items-center gap-4">
-          <button
-            type="button"
-            aria-label="Keranjang Belanja"
-            className="interactive press relative rounded-lg p-2 text-textmain hover:bg-pillsubtle"
-          >
-            <span className="material-symbols-outlined text-[22px]">
-              shopping_cart
-            </span>
-          </button>
+          <CartButton />
 
           <div className="h-6 w-px bg-borderline" />
 
           <div className="flex items-center gap-2.5">
-            <div className="hidden items-center gap-2.5 rounded-[10px] border border-borderline bg-neutral-bg px-2.5 py-1.5 sm:flex">
+            <div className="hidden items-center gap-2.5 rounded-[10px] bg-neutral-bg px-2.5 py-1.5 sm:flex">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pillsubtle text-textmuted">
                 <span className="material-symbols-outlined text-[18px]">
                   person
