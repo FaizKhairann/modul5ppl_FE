@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatRupiah } from "@/lib/format";
 
 export default function CartDrawer() {
+  const router = useRouter();
   const {
     cart,
     closeCart,
@@ -19,6 +21,7 @@ export default function CartDrawer() {
   const items = cart?.items ?? [];
   const itemCount = cart?.total_items ?? 0;
   const subtotal = cart?.total_amount ?? 0;
+  const hasPendingItem = items.some((item) => isItemPending(item.id));
 
   useEffect(() => {
     if (!isOpen) {
@@ -220,7 +223,12 @@ export default function CartDrawer() {
             </p>
             <button
               type="button"
-              className="interactive press flex h-10 w-full items-center justify-center rounded-[6px] bg-primary text-sm font-bold text-white shadow-sm hover:bg-primary-hover"
+              disabled={hasPendingItem}
+              onClick={() => {
+                closeCart();
+                router.push("/checkout");
+              }}
+              className="interactive press flex h-10 w-full items-center justify-center rounded-[6px] bg-primary text-sm font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               Lanjut ke Checkout
             </button>

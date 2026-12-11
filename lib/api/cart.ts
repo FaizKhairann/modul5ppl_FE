@@ -22,3 +22,8 @@ export async function updateCartItemQty(itemId: number, qty: number) {
 export async function removeCartItem(itemId: number) {
   await apiClient.delete<ApiSuccess<unknown>>(`/cart/items/${itemId}`);
 }
+
+// shortcut: belum kirim header Authorization dan tidak memparse response body, pasang token & schema saat auth M1 dan response checkout M5 final.
+export async function checkoutCart() {
+  await apiClient.post("/cart/checkout", { source: "website" });
+}
