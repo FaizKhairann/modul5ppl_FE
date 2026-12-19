@@ -1,3 +1,4 @@
+import Link from "next/link";
 import CatalogSearch from "@/components/catalog/CatalogSearch";
 import CartButton from "@/components/cart/CartButton";
 import RegisterButton from "@/components/layout/RegisterButton";
@@ -31,8 +32,23 @@ export function Navbar({ initialQuery }: NavbarProps) {
           <CatalogSearch initialQuery={initialQuery} />
         </div>
 
-        {/* Keranjang + guest */}
-        <div className="flex shrink-0 items-center gap-4">
+        {/* Lacak + Keranjang + guest */}
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+          <Link
+            href="/track"
+            aria-label="Lacak Pesanan"
+            title="Lacak Pesanan"
+            className="interactive press inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-borderline bg-surface px-2.5 text-[12px] font-semibold text-textmain hover:bg-pillsubtle sm:px-3"
+          >
+            <span
+              className="material-symbols-outlined text-[18px] text-primary"
+              aria-hidden="true"
+            >
+              receipt_long
+            </span>
+            <span className="hidden md:inline">Lacak Pesanan</span>
+          </Link>
+
           <CartButton />
 
           <div className="h-6 w-px bg-borderline" />
