@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import PartnerFilter from "@/components/catalog/PartnerFilter";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import Pagination from "@/components/catalog/Pagination";
+import ReportPartnerModal from "@/components/catalog/ReportPartnerModal";
 import ServiceRequestLauncher from "@/components/catalog/ServiceRequestLauncher";
 import { ServiceRequestProvider } from "@/components/catalog/ServiceRequestProvider";
 import { Navbar } from "@/components/layout/Navbar";
@@ -13,6 +14,7 @@ import {
   getFilters,
   getPartners,
   getProducts,
+  getReportCategories,
 } from "@/lib/api/catalog";
 
 const PRODUCTS_PER_PAGE = 8;
@@ -50,19 +52,21 @@ export default async function Home({ searchParams }: Props) {
   const categoryQuery = categoryParam?.trim() || undefined;
   const activePartnerId = partnerParam?.trim() || undefined;
 
-  const [filters, businessUnits, partnerList, productList] = await Promise.all([
-    getFilters(),
-    getBusinessUnits(),
-    getPartners({ per_page: 20 }),
-    // shortcut: pakai 8 item per halaman agar sesuai prototype UI/UX saat ini.
-    getProducts({
-      per_page: PRODUCTS_PER_PAGE,
-      q: query,
-      category: categoryQuery,
-      partner_id: activePartnerId,
-      page,
-    }),
-  ]);
+  const [filters, businessUnits, partnerList, productList, reportCategories] =
+    await Promise.all([
+      getFilters(),
+      getBusinessUnits(),
+      getPartners({ per_page: 20 }),
+      // shortcut: pakai 8 item per halaman agar sesuai prototype UI/UX saat ini.
+      getProducts({
+        per_page: PRODUCTS_PER_PAGE,
+        q: query,
+        category: categoryQuery,
+        partner_id: activePartnerId,
+        page,
+      }),
+      getReportCategories().catch(() => []),
+    ]);
 
   const partners = Array.isArray(partnerList.partners) ? partnerList.partners : [];
   const products = Array.isArray(productList.products) ? productList.products : [];
@@ -177,12 +181,15 @@ export default async function Home({ searchParams }: Props) {
             </>
           )}
 
-          <footer className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-borderline pt-6 text-[12px] text-textmuted sm:flex-row">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Sistem Operasional Berjalan Normal • v2.4.0 ERP Core</span>
+          <footer className="relative mt-8 flex flex-col items-center justify-between gap-3 border-t border-borderline pt-6 text-[12px] text-textmuted sm:flex-row">
+            <ReportPartnerModal
+              partners={partners}
+              initialCategories={reportCategories}
+              defaultPartnerId={activePartner?.id}
+            />
+            <div className="text-center md:absolute md:left-1/2 md:-translate-x-1/2">
+              © 2026 Araya System Universitas Pasundan
             </div>
-            <div>© 2026 Araya System Universitas Pasundan</div>
           </footer>
 
           <ServiceRequestLauncher businessUnits={businessUnits} />

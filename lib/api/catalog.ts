@@ -5,8 +5,10 @@ import type {
   BusinessUnit,
   CatalogFilters,
   CatalogOverview,
+  CreatePartnerReport,
   Partner,
   Product,
+  ReportCategory,
 } from "@/lib/types/api";
 
 export async function getOverview(): Promise<CatalogOverview> {
@@ -89,4 +91,18 @@ export async function getProduct(id: string): Promise<Product> {
     `/catalog/products/${id}`,
   );
   return res.data.data;
+}
+
+export async function getReportCategories(): Promise<ReportCategory[]> {
+  const res = await apiClient.get<ApiSuccess<ReportCategory[]>>(
+    "/catalog/report-categories",
+  );
+  return res.data.data;
+}
+
+export async function reportPartner(
+  partnerId: number,
+  payload: CreatePartnerReport,
+): Promise<void> {
+  await apiClient.post(`/catalog/partners/${partnerId}/reports`, payload);
 }

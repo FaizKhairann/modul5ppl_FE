@@ -135,3 +135,78 @@ export interface CreateServiceRequest {
   title: string;
   description: string;
 }
+
+export type ReportCategoryValue =
+  | "pesanan_tidak_dikirim"
+  | "produk_tidak_sesuai"
+  | "produk_dilarang"
+  | "penipuan"
+  | "toko_tidak_bisa_dihubungi"
+  | "informasi_palsu"
+  | "lainnya";
+
+export interface ReportCategory {
+  value: ReportCategoryValue;
+  label: string;
+}
+
+export interface CreatePartnerReport {
+  kategori: ReportCategoryValue;
+  keterangan?: string | null;
+}
+
+export interface CheckoutPayload {
+  partner_id?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  shipping_address?: string;
+  source?: string;
+}
+
+export interface CheckoutResult {
+  tracking_code?: string;
+  invoice_number?: string;
+  order_number?: string;
+  invoice_status?: string;
+  order_status?: string;
+  total_amount?: number;
+  created_at?: string;
+  snap_token?: string;
+  redirect_url?: string;
+}
+
+export interface TrackOrderItem {
+  id: string;
+  product_name: string;
+  qty: number;
+  unit?: string;
+  unit_price: number;
+  subtotal: number;
+}
+
+export interface OrderTracking {
+  tracking_code: string;
+  invoice_number?: string;
+  order_number?: string;
+  invoice_status?: string;
+  order_status?: string;
+  created_at?: string;
+  paid_at?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  shipping_address?: string;
+  partner_name?: string;
+  items: TrackOrderItem[];
+  subtotal?: number;
+  tax_amount?: number;
+  service_fee?: number;
+  total_amount?: number;
+  snap_token?: string;
+  redirect_url?: string;
+}
+
+export interface PaymentSession {
+  snap_token?: string;
+  redirect_url?: string;
+}
