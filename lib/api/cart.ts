@@ -1,5 +1,11 @@
 import { apiClient } from "@/lib/api/client";
-import type { ApiSuccess, Cart } from "@/lib/types/api";
+import { normalizeCheckoutResult } from "@/lib/api/track";
+import type {
+  ApiSuccess,
+  Cart,
+  CheckoutPayload,
+  CheckoutResult,
+} from "@/lib/types/api";
 
 export async function getCart(): Promise<Cart> {
   const response = await apiClient.get<ApiSuccess<Cart>>("/cart");
@@ -23,7 +29,13 @@ export async function removeCartItem(itemId: number) {
   await apiClient.delete<ApiSuccess<unknown>>(`/cart/items/${itemId}`);
 }
 
-// shortcut: belum kirim header Authorization dan tidak memparse response body, pasang token & schema saat auth M1 dan response checkout M5 final.
-export async function checkoutCart() {
-  await apiClient.post("/cart/checkout", { source: "website" });
+// shortcut: guest checkout tanpa header Authorization (sesuai mode guest M5); response dinormalisasi defensif sampai schema 201 final.
+export async function checkoutCart(
+  payload: CheckoutPayload = {},
+): Promise<CheckoutResult> {
+  const response = await apiClient.post<unknown>("/cart/checkout", {
+    ...payload,
+    source: payload.source ?? "website",
+  });
+  return normalizeCheckoutResult(response.data);
 }
