@@ -4,7 +4,7 @@ import OrderTrackView from "@/components/track/OrderTrackView";
 export const metadata: Metadata = {
   title: "Detail Pesanan & Pembayaran — Araya System",
   description:
-    "Status invoice, pembayaran Midtrans Sandbox, dan progres pesanan Araya System Universitas Pasundan",
+    "Status invoice, pembayaran, dan progres pesanan Araya System Universitas Pasundan",
 };
 
 interface TrackDetailPageProps {

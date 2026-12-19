@@ -108,8 +108,8 @@ export default function TrackLookupForm() {
           </h1>
           <p className="mt-1.5 text-[14px] leading-relaxed text-textmuted">
             Masukkan kode lacak 8 digit yang diperoleh setelah checkout untuk
-            melihat status invoice, melanjutkan pembayaran Midtrans, atau
-            memantau progres pesanan.
+            melihat status tagihan, melanjutkan pembayaran, atau memantau
+            progres pesanan.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-3" noValidate>

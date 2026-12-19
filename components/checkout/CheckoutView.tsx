@@ -613,19 +613,13 @@ export default function CheckoutView() {
 
                 {!isSuccess ? (
                   <div className="mb-4 rounded-[8px] border border-primary/20 bg-badgeblue/60 p-3">
-                    <div className="flex items-center gap-2 text-[12px] font-bold text-primary">
-                      <span
-                        className="material-symbols-outlined text-[18px]"
-                        aria-hidden="true"
-                      >
-                        payments
-                      </span>
-                      <span>Pembayaran via Midtrans Snap</span>
+                    <div className="text-[12px] font-bold text-primary">
+                      Pembayaran & Pelacakan
                     </div>
                     <p className="mt-1 text-[12px] leading-relaxed text-textmuted">
                       Setelah pesanan dibuat, Anda akan mendapatkan kode lacak 8
-                      digit untuk membayar via Midtrans Sandbox dan memantau
-                      status pesanan.
+                      digit untuk melanjutkan pembayaran dan memantau status
+                      pesanan.
                     </p>
                   </div>
                 ) : null}
@@ -705,21 +699,9 @@ export default function CheckoutView() {
                       type="submit"
                       disabled={isSubmitting || displayCart.items.length === 0}
                       aria-busy={isSubmitting}
-                      className="interactive press flex h-11 w-full items-center justify-center gap-2 rounded-[6px] bg-primary text-[14px] font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                      className="interactive press flex h-11 w-full items-center justify-center rounded-[6px] bg-primary text-[14px] font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <span
-                        className={`material-symbols-outlined text-[18px] ${
-                          isSubmitting ? "animate-spin" : ""
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {isSubmitting ? "progress_activity" : "shopping_bag"}
-                      </span>
-                      <span>
-                        {isSubmitting
-                          ? "Memproses Pesanan..."
-                          : "Buat Pesanan & Lanjut Bayar"}
-                      </span>
+                      {isSubmitting ? "Memproses Pesanan..." : "Buat Pesanan"}
                     </button>
 
                     <Link

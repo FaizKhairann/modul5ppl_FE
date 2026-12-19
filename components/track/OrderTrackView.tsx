@@ -185,6 +185,18 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
       return;
     }
 
+    if (isSafeHttpUrl(paymentSession?.redirect_url)) {
+      const opened = window.open(
+        paymentSession.redirect_url,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      if (!opened) {
+        window.location.assign(paymentSession.redirect_url);
+      }
+      return;
+    }
+
     paymentLockRef.current = true;
     setIsCreatingPayment(true);
     setPaymentError(null);
@@ -194,10 +206,17 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
       setPaymentSession(session);
 
       if (isSafeHttpUrl(session.redirect_url)) {
-        window.open(session.redirect_url, "_blank", "noopener,noreferrer");
+        const opened = window.open(
+          session.redirect_url,
+          "_blank",
+          "noopener,noreferrer",
+        );
+        if (!opened) {
+          window.location.assign(session.redirect_url);
+        }
       } else if (!session.snap_token) {
         setPaymentError(
-          "Tautan pembayaran Midtrans belum tersedia dari server. Coba lagi beberapa saat.",
+          "Tautan pembayaran belum tersedia dari server. Coba lagi beberapa saat.",
         );
       }
     } catch (nextError) {
@@ -282,10 +301,6 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
       tracking?.partner_name,
   );
 
-  const safeRedirectUrl = isSafeHttpUrl(paymentSession?.redirect_url)
-    ? paymentSession?.redirect_url
-    : undefined;
-
   const steps = [
     { key: "new", label: "Baru" },
     { key: "processing", label: "Diproses" },
@@ -346,37 +361,23 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                 chevron_right
               </span>
               <span className="font-semibold text-primary" aria-current="page">
-                {kode}
+                Detail Pesanan
               </span>
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/track"
-              className="interactive press hidden items-center gap-1.5 rounded-[6px] border border-borderline bg-surface px-3 py-1.5 text-[12px] font-semibold text-textmain hover:bg-pillsubtle sm:inline-flex"
+          <Link
+            href="/"
+            className="interactive press inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-borderline bg-surface px-3 py-1.5 text-[12px] font-semibold text-textmain hover:bg-pillsubtle"
+          >
+            <span
+              className="material-symbols-outlined text-[16px]"
+              aria-hidden="true"
             >
-              <span
-                className="material-symbols-outlined text-[16px] text-primary"
-                aria-hidden="true"
-              >
-                search
-              </span>
-              <span>Lacak Kode Lain</span>
-            </Link>
-            <Link
-              href="/"
-              className="interactive press inline-flex items-center gap-1.5 rounded-[6px] border border-borderline bg-surface px-3 py-1.5 text-[12px] font-semibold text-textmain hover:bg-pillsubtle"
-            >
-              <span
-                className="material-symbols-outlined text-[16px]"
-                aria-hidden="true"
-              >
-                arrow_back
-              </span>
-              <span>Katalog</span>
-            </Link>
-          </div>
+              arrow_back
+            </span>
+            <span>Katalog</span>
+          </Link>
         </div>
       </header>
 
@@ -660,7 +661,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                       {tracking.customer_phone ? (
                         <div>
                           <p className="text-[12px] font-medium text-textmuted">
-                            No. Telepon / WhatsApp
+                            No. WhatsApp
                           </p>
                           <p className="mt-0.5 text-[14px] font-semibold text-textmain">
                             {tracking.customer_phone}
@@ -670,7 +671,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                       {tracking.partner_name ? (
                         <div>
                           <p className="text-[12px] font-medium text-textmuted">
-                            Mitra / Unit Usaha
+                            Toko / Mitra
                           </p>
                           <p className="mt-0.5 text-[14px] font-semibold text-primary">
                             {tracking.partner_name}
@@ -680,7 +681,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                       {tracking.shipping_address ? (
                         <div className="sm:col-span-2">
                           <p className="text-[12px] font-medium text-textmuted">
-                            Alamat Pengiriman / Catatan Pengambilan
+                            Alamat Pengiriman
                           </p>
                           <p className="mt-0.5 text-[14px] font-semibold text-textmain">
                             {tracking.shipping_address}
@@ -739,20 +740,12 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
 
               <aside className="rounded-[10px] border border-borderline bg-surface p-5 lg:col-span-4">
                 <h2 className="mb-3 font-headline text-[16px] font-bold text-textmain">
-                  Pembayaran & Pelacakan
+                  Ringkasan Pembayaran
                 </h2>
 
                 <div className="mb-4 rounded-[8px] border border-primary/25 bg-badgeblue/60 p-3">
-                  <div className="mb-2 flex items-center gap-2">
-                    <span
-                      className="material-symbols-outlined text-[18px] text-primary"
-                      aria-hidden="true"
-                    >
-                      confirmation_number
-                    </span>
-                    <span className="text-[12px] font-bold text-primary">
-                      Kode Lacak 8 Digit
-                    </span>
+                  <div className="mb-2 text-[12px] font-bold text-primary">
+                    Kode Lacak 8 Digit
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded border border-borderline bg-surface px-3 py-2">
                     <span className="font-mono text-[15px] font-bold tracking-wider text-textmain">
@@ -844,61 +837,22 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
 
                 <div className="mt-4 flex flex-col gap-2.5 print:hidden">
                   {invoiceStage === "paid" ? (
-                    <div className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[6px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-[13px] font-bold text-emerald-800">
-                      <span
-                        className="material-symbols-outlined text-[18px]"
-                        aria-hidden="true"
-                      >
-                        check_circle
-                      </span>
-                      <span>
-                        Pembayaran Terverifikasi
-                        {paidAtText ? ` • ${paidAtText}` : ""}
-                      </span>
+                    <div className="flex min-h-11 w-full items-center justify-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-[13px] font-bold text-emerald-800">
+                      Pembayaran Terverifikasi
+                      {paidAtText ? ` • ${paidAtText}` : ""}
                     </div>
                   ) : !isCancelled && invoiceStage === "unpaid" ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={isCreatingPayment}
-                        aria-busy={isCreatingPayment}
-                        onClick={() => void handlePayNow()}
-                        className="interactive press flex h-11 w-full items-center justify-center gap-2 rounded-[6px] bg-primary text-[14px] font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        <span
-                          className={`material-symbols-outlined text-[18px] ${
-                            isCreatingPayment ? "animate-spin" : ""
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {isCreatingPayment
-                            ? "progress_activity"
-                            : "verified_user"}
-                        </span>
-                        <span>
-                          {isCreatingPayment
-                            ? "Menyiapkan Midtrans..."
-                            : "Bayar Sekarang (Midtrans)"}
-                        </span>
-                      </button>
-
-                      {safeRedirectUrl ? (
-                        <a
-                          href={safeRedirectUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="interactive press flex h-10 w-full items-center justify-center gap-2 rounded-[6px] border border-primary bg-badgeblue/60 text-[13px] font-bold text-primary hover:bg-badgeblue"
-                        >
-                          <span
-                            className="material-symbols-outlined text-[18px]"
-                            aria-hidden="true"
-                          >
-                            open_in_new
-                          </span>
-                          <span>Buka Halaman Pembayaran Midtrans</span>
-                        </a>
-                      ) : null}
-                    </>
+                    <button
+                      type="button"
+                      disabled={isCreatingPayment}
+                      aria-busy={isCreatingPayment}
+                      onClick={() => void handlePayNow()}
+                      className="interactive press flex h-11 w-full items-center justify-center rounded-[6px] bg-primary text-[14px] font-bold text-white shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isCreatingPayment
+                        ? "Memproses Pembayaran..."
+                        : "Bayar Sekarang"}
+                    </button>
                   ) : null}
 
                   {!isCompleted && !isCancelled ? (
@@ -920,7 +874,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                       <span>
                         {isRefreshing
                           ? "Memperbarui Status..."
-                          : "Perbarui Status Pembayaran"}
+                          : "Cek Status Pembayaran"}
                       </span>
                     </button>
                   ) : null}
@@ -936,7 +890,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                     >
                       print
                     </span>
-                    <span>Cetak / Unduh Ringkasan</span>
+                    <span>Cetak Invoice</span>
                   </button>
                 </div>
               </aside>
