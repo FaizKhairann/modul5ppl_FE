@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getApiErrorMessage } from "@/lib/api/client";
@@ -9,7 +10,7 @@ import {
   isSafeHttpUrl,
 } from "@/lib/api/track";
 import { formatRupiah } from "@/lib/format";
-import type { OrderTracking, PaymentSession } from "@/lib/types/api";
+import type { ApiError, OrderTracking, PaymentSession } from "@/lib/types/api";
 
 interface OrderTrackViewProps {
   kode: string;
@@ -86,6 +87,14 @@ function readCachedSnapshot(kode: string): OrderTracking | null {
   }
 }
 
+function isTrackingNotFoundError(error: unknown): boolean {
+  if (!axios.isAxiosError<ApiError>(error)) return false;
+  return (
+    error.response?.status === 404 ||
+    error.response?.data?.error?.code === "TRACKING_CODE_NOT_FOUND"
+  );
+}
+
 function mergeWithCachedSnapshot(
   liveData: OrderTracking,
   kode: string,
@@ -107,6 +116,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isNotFound, setIsNotFound] = useState(false);
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentSession, setPaymentSession] = useState<PaymentSession | null>(
@@ -122,6 +132,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
       setIsRefreshing(true);
     }
     setLoadError(null);
+    setIsNotFound(false);
 
     try {
       const liveData = await getOrderTracking(kode);
@@ -134,6 +145,11 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
         });
       }
     } catch (nextError) {
+      const notFound = isTrackingNotFoundError(nextError);
+      setIsNotFound(notFound);
+      if (notFound) {
+        setTracking(null);
+      }
       setLoadError(getApiErrorMessage(nextError));
     } finally {
       setIsLoading(false);
@@ -152,6 +168,7 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
         const merged = mergeWithCachedSnapshot(liveData, kode);
         setTracking(merged);
         setLoadError(null);
+        setIsNotFound(false);
         if (merged.redirect_url || merged.snap_token) {
           setPaymentSession({
             snap_token: merged.snap_token,
@@ -161,9 +178,13 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
       } catch (nextError) {
         if (!isActive) return;
 
-        const cached = readCachedSnapshot(kode);
-        if (cached) {
-          setTracking(cached);
+        const notFound = isTrackingNotFoundError(nextError);
+        setIsNotFound(notFound);
+        if (!notFound) {
+          const cached = readCachedSnapshot(kode);
+          if (cached) {
+            setTracking(cached);
+          }
         }
         setLoadError(getApiErrorMessage(nextError));
       } finally {
@@ -415,6 +436,44 @@ export default function OrderTrackView({ kode }: OrderTrackViewProps) {
                 </span>
                 .
               </p>
+            </div>
+          </section>
+        ) : !tracking && isNotFound ? (
+          <section
+            role="status"
+            aria-live="polite"
+            className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-[10px] border border-borderline bg-surface p-8 text-center"
+          >
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-badgeblue text-primary">
+              <span
+                className="material-symbols-outlined text-[28px]"
+                aria-hidden="true"
+              >
+                search_off
+              </span>
+            </div>
+            <div>
+              <h1 className="font-headline text-[18px] font-bold text-textmain">
+                Kode lacak tidak ditemukan
+              </h1>
+              <p className="mt-1 max-w-[460px] text-[13px] leading-relaxed text-textmuted">
+                {loadError ?? `Pesanan dengan kode lacak ${kode} tidak ditemukan.`}{" "}
+                Periksa kembali 8 digit kode lacak pesanan Anda.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/track"
+                className="interactive press inline-flex h-10 items-center justify-center rounded-[6px] bg-primary px-4 text-[13px] font-bold text-white hover:bg-primary-hover"
+              >
+                Masukkan Kode Lain
+              </Link>
+              <Link
+                href="/"
+                className="interactive press inline-flex h-10 items-center justify-center rounded-[6px] border border-borderline bg-surface px-4 text-[13px] font-semibold text-textmain hover:bg-pillsubtle"
+              >
+                Kembali ke Katalog
+              </Link>
             </div>
           </section>
         ) : !tracking ? (
