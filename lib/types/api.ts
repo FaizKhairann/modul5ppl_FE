@@ -64,6 +64,8 @@ export interface Partner {
   email_usaha?: string;
   email?: string;
   profil_usaha?: string;
+  logo_url?: string;
+  image_url?: string;
   status?: string;
   created_at?: string;
   updated_at?: string;
@@ -127,7 +129,8 @@ export interface Cart {
 }
 
 export interface CreateServiceRequest {
-  unit_usaha_id: number;
+  unit_usaha_id?: number;
+  partner_id?: string;
   service_id?: string;
   customer_name: string;
   customer_email: string;
