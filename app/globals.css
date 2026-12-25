@@ -29,6 +29,21 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Tailwind v4 mengubah cursor default tombol jadi arrow; kembalikan pointer pada kontrol interaktif aktif. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="button"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,
