@@ -25,7 +25,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
   function openServiceForm() {
     setDetailOpen(false);
-    openRequest({ serviceId: product.id, title: product.name });
+    openRequest({
+      serviceId: product.id,
+      partnerId: product.partner_id,
+      title: product.name,
+    });
   }
 
   async function addCurrentProduct(nextQty: number) {

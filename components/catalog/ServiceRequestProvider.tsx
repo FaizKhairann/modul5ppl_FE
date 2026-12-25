@@ -9,6 +9,7 @@ import {
 
 interface ServiceRequestPrefill {
   serviceId?: string;
+  partnerId?: string;
   title?: string;
 }
 

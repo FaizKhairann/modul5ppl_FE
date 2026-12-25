@@ -37,6 +37,7 @@ export default function ServiceRequestLauncher({
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
   const [isToastLeaving, setIsToastLeaving] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
   const [values, setValues] = useState<FormValues>({
     ...initialValues,
   });
@@ -50,6 +51,7 @@ export default function ServiceRequestLauncher({
     setErrors({});
     setGeneralError(null);
     setSelectedServiceId(null);
+    setSelectedPartnerId(null);
   }
 
   function resetForm() {
@@ -79,7 +81,7 @@ export default function ServiceRequestLauncher({
       nextErrors.customer_phone = "Nomor WhatsApp wajib diisi.";
     }
 
-    if (!currentValues.unit_usaha_id) {
+    if (!selectedServiceId && !currentValues.unit_usaha_id) {
       nextErrors.unit_usaha_id = "Unit usaha wajib dipilih.";
     }
 
@@ -119,13 +121,16 @@ export default function ServiceRequestLauncher({
     setSubmitMessage(null);
 
     const payload: CreateServiceRequest = {
-      unit_usaha_id: Number(values.unit_usaha_id),
+      ...(values.unit_usaha_id
+        ? { unit_usaha_id: Number(values.unit_usaha_id) }
+        : {}),
+      partner_id: selectedPartnerId ?? undefined,
+      service_id: selectedServiceId ?? undefined,
       customer_name: values.customer_name.trim(),
       customer_email: values.customer_email.trim(),
       customer_phone: values.customer_phone.trim(),
       title: values.title.trim(),
       description: values.description.trim(),
-      service_id: selectedServiceId ?? undefined,
     };
 
     try {
@@ -134,6 +139,7 @@ export default function ServiceRequestLauncher({
       resetForm();
       closeRequest();
       setSelectedServiceId(null);
+      setSelectedPartnerId(null);
     } catch (error) {
       const apiError = error as { message?: string; fields?: Record<string, string> };
 
@@ -170,6 +176,7 @@ export default function ServiceRequestLauncher({
         setErrors({});
         setGeneralError(null);
         setSelectedServiceId(null);
+        setSelectedPartnerId(null);
       }
     }
 
@@ -191,6 +198,7 @@ export default function ServiceRequestLauncher({
       title: prefill?.title ?? "",
     };
     const nextServiceId = prefill?.serviceId ?? null;
+    const nextPartnerId = prefill?.partnerId ?? null;
 
     queueMicrotask(() => {
       setValues(nextValues);
@@ -199,6 +207,7 @@ export default function ServiceRequestLauncher({
       setSubmitMessage(null);
       setIsToastLeaving(false);
       setSelectedServiceId(nextServiceId);
+      setSelectedPartnerId(nextPartnerId);
     });
   }, [isOpen, prefill]);
 
@@ -372,42 +381,47 @@ export default function ServiceRequestLauncher({
                 ) : null}
                 </div>
 
-                <div>
-                <label htmlFor={`${formTitleId}-unit-usaha`} className="mb-1 block text-[12px] font-bold text-textmain">
-                  Pilih Unit Usaha{" "}
-                  <span className="font-bold text-rose-500">*</span>
-                </label>
-                <div className="relative flex items-center">
-                  <select
-                    id={`${formTitleId}-unit-usaha`}
-                    name="unit_usaha_id"
-                    value={values.unit_usaha_id}
-                    onChange={handleChange}
-                    className={`interactive h-[34px] w-full appearance-none cursor-pointer rounded-[6px] bg-white px-3 pr-10 text-[12px] text-textmain focus:outline-none ${
-                      errors.unit_usaha_id
-                        ? "border border-rose-600 focus:border-rose-600 focus:ring-1 focus:ring-rose-600"
-                        : "border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary"
-                    }`}
-                  >
-                    <option value="" disabled>
-                      Pilih unit usaha
-                    </option>
-                    {businessUnits.map((unit) => (
-                      <option key={unit.id} value={unit.id}>
-                        {unit.name}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined pointer-events-none absolute right-3 text-[17px] text-textmuted">
-                    keyboard_arrow_down
-                  </span>
-                </div>
-                {errors.unit_usaha_id ? (
-                  <p className="mt-1 text-[11px] text-rose-600">
-                    {errors.unit_usaha_id}
-                  </p>
+                {!selectedServiceId ? (
+                  <div>
+                    <label
+                      htmlFor={`${formTitleId}-unit-usaha`}
+                      className="mb-1 block text-[12px] font-bold text-textmain"
+                    >
+                      Pilih Unit Usaha{" "}
+                      <span className="font-bold text-rose-500">*</span>
+                    </label>
+                    <div className="relative flex items-center">
+                      <select
+                        id={`${formTitleId}-unit-usaha`}
+                        name="unit_usaha_id"
+                        value={values.unit_usaha_id}
+                        onChange={handleChange}
+                        className={`interactive h-[34px] w-full cursor-pointer appearance-none rounded-[6px] bg-white px-3 pr-10 text-[12px] text-textmain focus:outline-none ${
+                          errors.unit_usaha_id
+                            ? "border border-rose-600 focus:border-rose-600 focus:ring-1 focus:ring-rose-600"
+                            : "border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary"
+                        }`}
+                      >
+                        <option value="" disabled>
+                          Pilih unit usaha
+                        </option>
+                        {businessUnits.map((unit) => (
+                          <option key={unit.id} value={unit.id}>
+                            {unit.name}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="material-symbols-outlined pointer-events-none absolute right-3 text-[17px] text-textmuted">
+                        keyboard_arrow_down
+                      </span>
+                    </div>
+                    {errors.unit_usaha_id ? (
+                      <p className="mt-1 text-[11px] text-rose-600">
+                        {errors.unit_usaha_id}
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
-                </div>
 
                 <div>
                 <label htmlFor={`${formTitleId}-title`} className="mb-1 block text-[12px] font-bold text-textmain">
